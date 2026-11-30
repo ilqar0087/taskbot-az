@@ -100,7 +100,7 @@ async def send_gift(event: GiftEvent) -> None:
     }
     response = http.post(
         INGEST_URL,
-        json=payload,
+        json={"json": payload},
         headers={"x-wgb-secret": INGEST_SECRET},
     )
     response.raise_for_status()
