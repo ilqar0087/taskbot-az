@@ -12,7 +12,7 @@ This is an isolated Render Background Worker for forwarding mapped public TikTok
 Set these Environment Variables in Render (never commit them):
 
 - `TIKTOK_USERNAME` = `@ilqar0087`
-- `WGB_INGEST_URL` = the Floot app's HTTPS `/_api/gifts` endpoint URL
+- `WGB_INGEST_URL` = `https://1d4ac7b9-2b92-433c-8f38-d76b31ccea68.sandbox.floot.app/_api/gifts` (preview endpoint; for permanent live use, use the published app's API domain)
 - `WGB_INGEST_SECRET` = the existing Floot secret `WGB_INGEST_SECRET_V2`
 - Optional `GIFT_MAP_JSON` = JSON object mapping exact TikTok gift names to club IDs. Club IDs: Sabah `sab`, Qarabağ `qar`, Neftçi `nef`, Turan Tovuz `tur`, Kəpəz `kep`.
 
