@@ -51,7 +51,7 @@ http = httpx.Client(timeout=15.0)
 
 
 def clean_name(value: object) -> str:
-    return re.sub(r"\\s+", " ", str(value or "")).strip().casefold()
+    return re.sub(r"\s+", " ", str(value or "")).strip().casefold()
 
 
 def club_for_gift(name: str) -> Optional[str]:
