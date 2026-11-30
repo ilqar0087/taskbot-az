@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111f"><title>WORLD GIFT BATTLE</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#101e30;--gold:#f4c45e;--muted:#9db0c8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#24486b 0,#0b1929 45%,#050a12 100%);font-family:system-ui,Arial,sans-serif;color:#fff;min-height:100vh}
+header{text-align:center;padding:30px 14px 20px}header .tag{color:var(--gold);font-weight:800;letter-spacing:3px;font-size:12px}h1{margin:8px 0;font-size:clamp(27px,6vw,48px);line-height:1.05;text-shadow:0 3px 22px #000}header p{color:var(--muted);margin:10px 0 0}
+.wrap{max-width:1050px;margin:auto;padding:0 14px 36px}.status{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0 20px}.pill{background:#17283b;border:1px solid #31465d;border-radius:30px;padding:8px 13px;color:#dbe8f6;font-size:12px}.pill b{color:var(--gold)}
+.total{background:linear-gradient(120deg,#182d44,#111d2d);border:1px solid #3b536d;border-radius:18px;padding:17px;text-align:center;margin-bottom:16px}.total small{color:var(--muted);letter-spacing:2px}.total strong{display:block;font-size:38px;color:var(--gold);font-variant-numeric:tabular-nums}
+.clubs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.club{background:linear-gradient(160deg,#172a40,#0d1827);border:1px solid #2d4259;border-radius:18px;padding:17px 12px;text-align:center;position:relative;overflow:hidden}.club.top{border-color:var(--gold);box-shadow:0 0 22px #f4c45e20}.club .gift{font-size:36px}.club h2{font-size:18px;margin:7px 0}.club .count{font-size:36px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}.club small{color:var(--muted)}.club .goal{height:7px;background:#26394d;border-radius:8px;margin:14px 0 3px;overflow:hidden}.club .bar{height:100%;background:linear-gradient(90deg,#d28d31,#ffe18a);width:0%;transition:width .35s}
+.rank{background:#101e30;border:1px solid #2d4259;border-radius:16px;margin-top:15px;padding:14px}.rank h3,.music h3{margin:0 0 12px;font-size:15px;color:var(--gold);letter-spacing:1px}.rankrow{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #26384b}.rankrow:last-child{border:0}.rankrow span:last-child{font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.music{margin-top:15px;background:#101e30;border:1px solid #2d4259;border-radius:16px;padding:16px}.music p{font-size:13px;color:var(--muted);line-height:1.5}.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.btn{background:#f4c45e;color:#18202b;border:0;border-radius:12px;padding:11px 15px;font-weight:800;cursor:pointer}.btn.secondary{background:#24384e;color:#fff;border:1px solid #41566d}input[type=file]{max-width:100%;color:#c9d8e8}audio{width:100%;margin-top:12px}
+.disclaimer{margin-top:16px;padding:13px;border:1px solid #674e2b;background:#2b2114;border-radius:12px;color:#f2d6a2;font-size:12px;line-height:1.5}
+.admin{margin-top:14px;background:#0c1725;border:1px dashed #344b62;border-radius:14px;padding:14px}.admin summary{cursor:pointer;color:#bdcce0;font-weight:700}.admin p{color:var(--muted);font-size:12px}.testbuttons{display:flex;gap:7px;flex-wrap:wrap}.testbuttons button{font-size:12px;padding:8px 10px}
+footer{text-align:center;color:#6f849c;font-size:11px;padding:24px 10px}
+@media(max-width:600px){.clubs{grid-template-columns:1fr}.club{display:grid;grid-template-columns:52px 1fr auto;align-items:center;text-align:left;gap:8px;padding:12px 14px}.club .gift{grid-row:span 2}.club h2{margin:0}.club .count{grid-column:3;grid-row:1/3}.club small,.club .goal{display:none}}
+</style></head>
+<body>
+<header><div class="tag">AZƏRBAYCAN FUTBOLU • GİFT YARIŞI</div><h1>WORLD GIFT BATTLE</h1><p>BU SEZON ÇEMPİON KİM OLACAQ?</p></header>
+<main class="wrap">
+<div class="status"><div class="pill">● <b>Hesab lövhəsi aktivdir</b></div><div class="pill">TikTok LIVE: <b id="liveState">Qoşulmayıb</b></div></div>
+<section class="total"><small>ÜMUMİ HƏDİYYƏ SAYI</small><strong id="total">0</strong></section>
+<section class="clubs" id="clubs">
+<article class="club" data-id="sab"><div class="gift">🌹</div><h2>Sabah FK</h2><div class="count" id="sabCount">0</div><small>Gül hədiyyəsi</small><div class="goal"><div class="bar" id="sabBar"></div></div></article>
+<article class="club" data-id="qar"><div class="gift">⚽</div><h2>Qarabağ FK</h2><div class="count" id="qarCount">0</div><small>Top hədiyyəsi</small><div class="goal"><div class="bar" id="qarBar"></div></div></article>
+<article class="club" data-id="nef"><div class="gift">🍦</div><h2>Neftçi FK</h2><div class="count" id="nefCount">0</div><small>Dondurma hədiyyəsi</small><div class="goal"><div class="bar" id="nefBar"></div></div></article>
+</section>
+<section class="rank"><h3>🏆 CANLI REYTİNQ</h3><div id="ranking"></div></section>
+<section class="music"><h3>🎵 AZƏRBAYCAN MUSİQİSİ</h3><p>Özünüzə məxsus və ya istifadə hüququnuz olan Azərbaycan mahnılarını seçin. Brauzer musiqini yalnız Play düyməsinə basdıqdan sonra səsləndirəcək.</p><div class="controls"><input id="audioFile" type="file" accept="audio/*"><button class="btn" id="playBtn">▶ Play</button><button class="btn secondary" id="stopBtn">■ Stop</button></div><div id="trackName" style="margin-top:9px;color:#f4c45e;font-size:13px">Mahnı seçilməyib</div><audio id="player" controls></audio></section>
+<details class="admin"><summary>Test rejimi (yalnız yoxlama üçün)</summary><p>Bu düymələr TikTok hədiyyəsi deyil; yalnız hesab lövhəsini yoxlamaq üçündür. Sayğac bu brauzerdə yadda saxlanır.</p><div class="testbuttons"><button class="btn secondary" onclick="testGift('sab')">🌹 Sabah +1</button><button class="btn secondary" onclick="testGift('qar')">⚽ Qarabağ +1</button><button class="btn secondary" onclick="testGift('nef')">🍦 Neftçi +1</button><button class="btn secondary" onclick="resetScores()">Sıfırla</button></div></details>
+<div class="disclaimer"><b>Vacib:</b> Bu sayt hələ TikTok LIVE-dan real hədiyyə hadisələrini almır. Real canlı sayım üçün ayrıca TikTok LIVE hadisə körpüsü (bridge) serverdə qurulub bu səhifəyə qoşulmalıdır. TikTok balansına gələn hədiyyələr bu saytda avtomatik görünmür; hazırkı test düymələri real hədiyyə kimi sayılmır.</div>
+</main><footer>WORLD GIFT BATTLE • Fan layihəsi • Rəsmi TikTok xidməti deyil</footer>
+<script>
+const names={sab:'Sabah FK',qar:'Qarabağ FK',nef:'Neftçi FK'};
+let scores={sab:0,qar:0,nef:0};try{scores={...scores,...JSON.parse(localStorage.getItem('wgb-scores')||'{}')}}catch{}
+function render(){const total=Object.values(scores).reduce((a,b)=>a+Number(b||0),0);document.getElementById('total').textContent=total.toLocaleString('az-AZ');for(const id of Object.keys(names)){document.getElementById(id+'Count').textContent=Number(scores[id]||0).toLocaleString('az-AZ');document.getElementById(id+'Bar').style.width=(total?Number(scores[id]||0)/Math.max(...Object.values(scores),1)*100:0)+'%';document.querySelector('[data-id="'+id+'"]').classList.toggle('top',Number(scores[id]||0)>0&&Number(scores[id]||0)===Math.max(...Object.values(scores).map(Number)))}const sorted=Object.keys(names).sort((a,b)=>scores[b]-scores[a]);document.getElementById('ranking').innerHTML=sorted.map((id,i)=>'<div class="rankrow"><span>'+(i+1)+'. '+names[id]+'</span><span>'+Number(scores[id]||0).toLocaleString('az-AZ')+'</span></div>').join('');}
+function testGift(id){scores[id]=Number(scores[id]||0)+1;save()}
+function resetScores(){scores={sab:0,qar:0,nef:0};save()}
+function save(){localStorage.setItem('wgb-scores',JSON.stringify(scores));render()}
+window.testGift=testGift;window.resetScores=resetScores;
+window.addEventListener('message',e=>{const d=e.data;if(!d||d.type!=='wgb-gift'||!names[d.clubId]||!d.eventId)return;const seen=JSON.parse(sessionStorage.getItem('wgb-seen')||'[]');if(seen.includes(d.eventId))return;seen.push(d.eventId);sessionStorage.setItem('wgb-seen',JSON.stringify(seen.slice(-5000)));scores[d.clubId]=Number(scores[d.clubId]||0)+Math.max(1,Number(d.count)||1);save();document.getElementById('liveState').textContent='Hadisə qəbul edildi';});
+const audio=document.getElementById('player'),file=document.getElementById('audioFile');file.addEventListener('change',()=>{if(file.files[0]){audio.src=URL.createObjectURL(file.files[0]);document.getElementById('trackName').textContent=file.files[0].name;}});document.getElementById('playBtn').onclick=()=>audio.play();document.getElementById('stopBtn').onclick=()=>{audio.pause();audio.currentTime=0};
+render();
+</script></body></html>
