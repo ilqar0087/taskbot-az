@@ -1,0 +1,13 @@
+app = "wgb-live-bridge-ilqar0087"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[processes]
+  app = "python worker.py"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory = "512mb"
