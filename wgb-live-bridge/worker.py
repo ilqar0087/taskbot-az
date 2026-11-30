@@ -1,10 +1,9 @@
-import asyncio
 import hashlib
 import json
 import logging
 import os
 import re
-import time
+import uuid
 from typing import Optional
 
 import httpx
@@ -21,8 +20,6 @@ HANDLE = os.environ["TIKTOK_USERNAME"].lstrip("@")
 INGEST_URL = os.environ["WGB_INGEST_URL"].rstrip("/")
 INGEST_SECRET = os.environ["WGB_INGEST_SECRET"]
 
-# Override names with a JSON object, e.g.
-# {"Rose":"sab","Football":"qar","Heart":"tur","Ice Cream":"kep","TikTok":"nef"}
 DEFAULT_GIFT_MAP = {
     "rose": "sab",
     "football": "qar",
@@ -33,18 +30,24 @@ DEFAULT_GIFT_MAP = {
     "coin": "nef",
 }
 try:
-    GIFT_MAP = {str(k).strip().casefold(): str(v).strip()
-                for k, v in json.loads(os.getenv("GIFT_MAP_JSON", "{}")).items()}
-    GIFT_MAP = {**DEFAULT_GIFT_MAP, **GIFT_MAP}
+    overrides = json.loads(os.getenv("GIFT_MAP_JSON", "{}"))
+    if not isinstance(overrides, dict):
+        raise ValueError("expected an object")
+    GIFT_MAP = {**DEFAULT_GIFT_MAP, **{
+        str(k).strip().casefold(): str(v).strip()
+        for k, v in overrides.items()
+    }}
 except Exception as exc:
     raise RuntimeError("GIFT_MAP_JSON must be a valid JSON object") from exc
 
 ALLOWED_CLUBS = {"sab", "qar", "nef", "tur", "kep"}
 if not INGEST_URL.startswith("https://"):
     raise RuntimeError("WGB_INGEST_URL must be an HTTPS endpoint")
+if any(v not in ALLOWED_CLUBS for v in GIFT_MAP.values()):
+    raise RuntimeError("Every gift mapping must use a valid club ID")
 
 client = TikTokLiveClient(unique_id=HANDLE)
-http: Optional[httpx.AsyncClient] = None
+http = httpx.Client(timeout=15.0)
 
 
 def clean_name(value: object) -> str:
@@ -69,7 +72,7 @@ async def send_gift(event: GiftEvent) -> None:
         log.info("Unmapped gift ignored: %s", gift_name)
         return
 
-    # TikTok sends streak updates repeatedly; only send the completed streak.
+    # Streak gifts are counted once, when TikTok marks the streak complete.
     repeat_end = bool(getattr(gift, "repeat_end", True))
     gift_type = getattr(gift, "gift_type", None)
     repeat_count = max(1, int(getattr(gift, "repeat_count", 1) or 1))
@@ -77,17 +80,15 @@ async def send_gift(event: GiftEvent) -> None:
         return
 
     user = getattr(event, "user", None)
-    sender = str(getattr(user, "unique_id", None) or getattr(user, "nickname", None) or "TikTok viewer")
-    # Event fields differ by library/TikTok version. Hash a stable event description
-    # so retries do not inflate the score; the backend also enforces unique eventId.
-    raw_id = "|".join([
-        sender,
-        str(getattr(gift, "id", "")),
-        str(getattr(event, "timestamp", "")),
-        str(getattr(event, "repeat_count", repeat_count)),
-        str(gift_name),
-    ])
-    event_id = hashlib.sha256(raw_id.encode("utf-8")).hexdigest()
+    sender = str(
+        getattr(user, "unique_id", None)
+        or getattr(user, "nickname", None)
+        or "TikTok viewer"
+    )
+    # Prefer TikTok's message ID; fallback to a unique ID so separate gifts
+    # are never accidentally collapsed into one event.
+    source_id = getattr(event, "msg_id", None) or uuid.uuid4().hex
+    event_id = hashlib.sha256(str(source_id).encode("utf-8")).hexdigest()
 
     payload = {
         "type": "gift",
@@ -97,15 +98,14 @@ async def send_gift(event: GiftEvent) -> None:
         "senderName": sender,
         "quantity": min(repeat_count, 10000),
     }
-    assert http is not None
-    response = await http.post(
+    response = http.post(
         INGEST_URL,
         json=payload,
         headers={"x-wgb-secret": INGEST_SECRET},
-        timeout=15.0,
     )
     response.raise_for_status()
-    log.info("Forwarded %s x%d from @%s to %s", gift_name, repeat_count, sender, club_id)
+    log.info("Forwarded %s x%d from @%s to %s",
+             gift_name, repeat_count, sender, club_id)
 
 
 @client.on(ConnectEvent)
@@ -126,15 +126,9 @@ async def on_gift(event: GiftEvent) -> None:
         log.exception("Could not forward TikTok gift")
 
 
-async def main() -> None:
-    global http
-    http = httpx.AsyncClient()
+if __name__ == "__main__":
+    log.info("Starting WORLD GIFT BATTLE bridge for @%s", HANDLE)
     try:
-        log.info("Starting WORLD GIFT BATTLE bridge for @%s", HANDLE)
         client.run()
     finally:
-        await http.aclose()
-
-
-if __name__ == "__main__":
-    main()
+        http.close()
